@@ -1,0 +1,46 @@
+# Debate seats.
+#
+# Each seat is one model that answers and critiques. Fields:
+#   name:     seat name used in the report
+#   provider: providerInstanceId passed to delegate_task
+#   model:    model id passed to delegate_task
+#   options:  passed as target.options ({} for none)
+#   helper:   optional cheap model the seat may use for legwork (file
+#             discovery, bulk reads, grep, web fetches) via its own native
+#             subagent. Same provider as the seat. Omit to auto-pick the
+#             cheapest fast model on that provider.
+#             Helpers never get a seat or a vote.
+#
+# orchestrator_helper: cheap model you (moderator/chair) use for your own
+# legwork via delegate_task. Never for judging, critiquing or verifying.
+# Omit to auto-pick the cheapest model on your own provider.
+#
+# OPTIONAL. Copy this file to models.yaml (gitignored) and edit it to pin
+# your own seats. Provider and model ids must match orchestrator_capabilities.
+# Models named in the request override this file. Without either,
+# the skill auto-picks the latest flagship from up to 3 providers.
+# Every seat listed here sits in every debate. Max 3 seats.
+
+seats:
+  - name: claude
+    provider: claudeAgent
+    model: claude-opus-5-5
+    options: {effort: medium}
+    helper: {model: claude-haiku-5-5, options: {effort: low}}
+
+  - name: gpt
+    provider: codex
+    model: gpt-6.3-astra
+    options: {reasoningEffort: medium}
+    helper: {model: gpt-6-luna, options: {reasoningEffort: low}}
+
+  - name: gemini
+    provider: antigravity
+    model: gemini-4-neon
+    options: {thought_level: medium}
+    helper: {model: gemini-4-hydrogen, options: {thought_level: low}}
+
+orchestrator_helper:
+  provider: claudeAgent
+  model: claude-haiku-5-5
+  options: {effort: low}
